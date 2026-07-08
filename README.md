@@ -1,123 +1,451 @@
-# AI Document Intelligence Assistant
+# 📄 AI Document Intelligence Assistant
 
-A Python application that takes a scanned document (image or PDF), extracts its text with OCR, summarizes it, pulls out key information (dates, names, locations, keywords), and lets you ask natural-language questions about it using a Retrieval-Augmented Generation (RAG) pipeline.
+An AI-powered document analysis application that extracts text from PDFs and scanned images, generates summaries, extracts key information, and answers user questions using **Retrieval-Augmented Generation (RAG)** with Large Language Models (LLMs).
 
-## Features
+---
 
-- **OCR text extraction** from PNG/JPG images and PDFs (native text layer when available, OCR fallback for scanned pages).
-- **LLM-generated summary** of the document (with map-reduce handling for long documents).
-- **Key information extraction**: dates, names, locations, and keywords.
-- **Document Q&A powered by RAG**: ask questions like *"What is the last date mentioned?"* and get answers grounded in the actual document text, not guesses.
-- Simple web UI (Streamlit) — no frontend code required.
+## 🚀 Project Overview
 
-## Architecture
+The AI Document Intelligence Assistant enables users to upload scanned documents or PDFs and interact with them through natural language.
 
+The application performs:
+
+- 📑 OCR-based text extraction
+- 📝 AI-powered document summarization
+- 🔑 Automatic key information extraction
+- 💬 Context-aware question answering using RAG
+- 📚 Semantic document search using vector embeddings
+
+Instead of answering from the LLM's general knowledge, the assistant retrieves relevant information directly from the uploaded document, making responses more accurate and reducing hallucinations.
+
+---
+
+# ✨ Features
+
+- Upload PDF, PNG, or JPG documents
+- OCR for scanned documents
+- Native PDF text extraction
+- Automatic text cleaning and preprocessing
+- AI-generated document summaries
+- Extraction of important entities
+- Intelligent document chunking
+- Embedding generation
+- Chroma Vector Database integration
+- Retrieval-Augmented Generation (RAG)
+- Semantic search
+- Interactive chat interface
+- Streamlit-based user interface
+
+---
+
+# 🏗️ System Architecture
+
+```text
+                 User Uploads Document
+                          │
+                          ▼
+                PDF / Image Processing
+                          │
+        ┌─────────────────┴─────────────────┐
+        │                                   │
+        ▼                                   ▼
+ Native PDF Text                    OCR (PyTesseract)
+ Extraction                     (Scanned Documents)
+        │                                   │
+        └─────────────────┬─────────────────┘
+                          ▼
+                 Text Cleaning & Processing
+                          │
+                          ▼
+                  Document Chunking
+                          │
+                          ▼
+             HuggingFace Embeddings
+                          │
+                          ▼
+                Chroma Vector Database
+                          │
+              ┌───────────┴────────────┐
+              ▼                        ▼
+       AI Summary Generation     User Question
+                                       │
+                                       ▼
+                           Similar Chunks Retrieved
+                                       │
+                                       ▼
+                          LLM Generates Final Answer
 ```
-Upload (image/PDF)
-      │
-      ▼
- ocr_engine.py  ──► raw text
-      │
-      ├──► summarizer.py      ──► concise summary
-      ├──► info_extractor.py  ──► dates / names / locations / keywords
-      └──► rag_pipeline.py    ──► chunk → embed → FAISS index
-                                     │
-                          user question ──► retrieve top-k chunks ──► LLM answer
-```
 
-| Layer | Technology | Why |
-|---|---|---|
-| OCR | `pytesseract` + `PyMuPDF` | Tesseract for image OCR; PyMuPDF reads native PDF text and renders scanned pages to images when OCR is needed |
-| LLM | OpenAI Chat Completions (`gpt-4o-mini` by default) | Used for summarization, structured entity extraction, and answering questions |
-| Embeddings | `sentence-transformers` (`all-MiniLM-L6-v2`) | Fast, free, local embedding model — no extra API cost for retrieval |
-| Vector store | `faiss-cpu` | In-memory similarity search over document chunks |
-| UI | `streamlit` | Fast way to expose upload / summary / Q&A without writing a custom frontend |
+---
 
-## Project Structure
+# ⚙️ Tech Stack
+
+## Programming Language
+
+- Python
+
+## Frontend
+
+- Streamlit
+
+## OCR
+
+- PyTesseract
+- Pillow
+
+## PDF Processing
+
+- PyPDF2
+- pdf2image
+
+## LLM
+
+- OpenAI API / Grok API *(depending on configuration)*
+
+## Embedding Model
+
+- HuggingFace Sentence Transformers
+
+## Vector Database
+
+- ChromaDB
+
+## AI Framework
+
+- LangChain
+
+## Environment
+
+- python-dotenv
+
+---
+
+# 📂 Project Structure
 
 ```
 ai-document-intelligence-assistant/
-├── app.py                   # Streamlit UI - orchestrates the pipeline
-├── src/
-│   ├── ocr_engine.py         # Extracts text from images/PDFs
-│   ├── llm_client.py         # Thin wrapper around the OpenAI API
-│   ├── summarizer.py         # LLM-based document summarization
-│   ├── info_extractor.py     # Dates (regex) + names/locations/keywords (LLM)
-│   ├── rag_pipeline.py       # Chunking, embeddings, FAISS index, retrieval + Q&A
-│   └── utils.py              # Shared helpers (text cleaning, chunking)
-├── sample_docs/
-│   └── sample_office_memo.png  # Synthetic test document with dates/names/locations
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+      sample_docs
+      |-- sample_office_memo.jpg
+
+      src
+      │-- __init__.py
+      ├── app.py
+      ├── utils.py
+      ├── rag_pipeline.py
+      ├── ocr_engine.py
+      ├── summarizer.py
+      ├── requirements.txt
+      ├── .env
+      |-- llm_client.py
+      ├── assets/
+      ├── uploaded_files/
+      └── README.md
+
+
+# 🔄 Application Workflow
+
+## Step 1 — Upload Document
+
+The user uploads:
+
+- PDF
+- PNG
+- JPG
+
+---
+
+## Step 2 — OCR / Text Extraction
+
+The application checks whether:
+
+- the PDF already contains text
+- or is a scanned document.
+
+For scanned files:
+
+- OCR extracts the text using PyTesseract.
+
+---
+
+## Step 3 — Text Cleaning
+
+The extracted text is cleaned by:
+
+- removing unnecessary spaces
+- removing OCR artifacts
+- normalizing formatting
+
+---
+
+## Step 4 — Document Chunking
+
+The cleaned document is split into smaller chunks.
+
+Example:
+
+```
+Chunk 1
+Chunk 2
+Chunk 3
 ```
 
-## Setup
+Chunk overlap is used to preserve context between adjacent chunks.
 
-### 1. Prerequisites
+---
 
-- Python 3.10+
-- Tesseract OCR installed on your system:
-  - **Ubuntu/Debian**: `sudo apt install tesseract-ocr`
-  - **macOS**: `brew install tesseract`
-  - **Windows**: install from [UB-Mannheim's Tesseract build](https://github.com/UB-Mannheim/tesseract/wiki) and ensure it's added to PATH.
-- An OpenAI API key (https://platform.openai.com/api-keys)
+## Step 5 — Embedding Generation
 
-### 2. Install dependencies
+Each chunk is converted into dense vector embeddings using HuggingFace embedding models.
+
+---
+
+## Step 6 — Store in ChromaDB
+
+The embeddings are stored inside Chroma Vector Database for semantic similarity search.
+
+---
+
+## Step 7 — AI Summary
+
+The complete document is sent to the LLM for concise summarization.
+
+---
+
+## Step 8 — Question Answering (RAG)
+
+When the user asks a question:
+
+1. Convert question into embedding
+2. Search similar document chunks
+3. Retrieve relevant context
+4. Send context + question to the LLM
+5. Generate an accurate answer
+
+---
+
+# 🧠 Retrieval-Augmented Generation (RAG)
+
+Traditional LLMs answer using their trained knowledge.
+
+This project instead uses **RAG**, where the model retrieves relevant document sections before generating the response.
+
+### Without RAG
+
+```
+Question
+
+↓
+
+LLM
+
+↓
+
+Possible Hallucination
+```
+
+### With RAG
+
+```
+Question
+
+↓
+
+Embedding
+
+↓
+
+Vector Search
+
+↓
+
+Relevant Chunks
+
+↓
+
+LLM
+
+↓
+
+Grounded Answer
+```
+
+Benefits:
+
+- Better factual accuracy
+- Reduced hallucinations
+- Document-specific answers
+- Lower token usage
+
+---
+
+# 🧩 LLM Usage
+
+The Large Language Model is responsible for:
+
+- Document summarization
+- Information extraction
+- Context-aware question answering
+- Natural language understanding
+
+Prompt engineering is used to reduce hallucinations and ensure responses remain grounded in retrieved context.
+
+---
+
+# 🌐 API Usage
+
+The project communicates with an LLM provider using REST APIs.
+
+Typical workflow:
+
+```
+User Prompt
+
+↓
+
+HTTP POST Request
+
+↓
+
+LLM API
+
+↓
+
+Generated Response
+```
+
+API keys are securely managed using environment variables.
+
+---
+
+# 📊 Why Embeddings?
+
+Embeddings convert text into numerical vectors.
+
+Example:
+
+```
+Salary
+
+↓
+
+[0.18, 0.72, 0.44, ...]
+```
+
+Similar concepts have similar vectors, enabling semantic search rather than simple keyword matching.
+
+---
+
+# 📚 Why ChromaDB?
+
+ChromaDB stores document embeddings and performs efficient nearest-neighbor similarity search.
+
+Advantages:
+
+- Lightweight
+- Fast retrieval
+- Easy integration
+- Perfect for RAG applications
+
+---
+
+# 📦 Installation
+
+Clone the repository
 
 ```bash
-python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
+git clone https://github.com/santh0sh00/ai-document-intelligence-assistant.git
+```
+
+Navigate into the project
+
+```bash
+cd ai-document-intelligence-assistant
+```
+
+Create virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate
+
+Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+Install dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure your API key
+Create a `.env` file
 
-```bash
-cp .env.example .env
+```env
+OPENAI_API_KEY=your_api_key
 ```
 
-Then edit `.env` and paste your key:
-
-```
-GROK_API_KEY=sk-your-real-key
-```
-
-### 4. Run the app
+Run
 
 ```bash
 streamlit run app.py
 ```
 
-This opens the app in your browser (usually `http://localhost:8501`).
+---
 
-### 5. Try it out
+# 💡 Future Improvements
 
-Upload `sample_docs/sample_office_memo.png` (included in this repo), click **Process Document**, then:
-- Click **Generate Summary**
-- Click **Extract Key Information**
-- Ask: *"What is the last date mentioned?"* or *"Who are the reporting managers?"*
+- Multi-document search
+- Persistent vector database
+- Conversation memory
+- Table extraction
+- Better OCR preprocessing
+- Citation with page numbers
+- Document comparison
+- Multi-language support
+- Cloud deployment
+- Authentication and user accounts
 
-## How each file works
+---
 
-**`app.py`** — The only file that touches Streamlit. It manages upload, button clicks, and `st.session_state` (so extracted text / summary / chat history survive Streamlit's rerun-on-every-interaction behavior). It calls into `src/` for all real logic, so the UI stays a thin orchestration layer.
+# 🎯 Learning Outcomes
 
-**`src/ocr_engine.py`** — Converts an uploaded file into plain text. For PDFs it first tries PyMuPDF's native text extraction (fast, exact — the PDF already "knows" its text), and only falls back to rendering a page as an image and OCR-ing it if that page has no text layer (i.e., it's a scanned image saved inside the PDF). Images always go straight to Tesseract OCR.
+This project demonstrates practical understanding of:
 
-**`src/llm_client.py`** — The only file that calls the OpenAI API directly. Centralizing this means the API key, model name, and request format live in one place; every other module just calls `chat_completion(system_prompt, user_prompt)`.
+- OCR
+- NLP
+- Prompt Engineering
+- Large Language Models
+- REST APIs
+- Vector Databases
+- Semantic Search
+- Retrieval-Augmented Generation
+- Streamlit Application Development
+- Document Intelligence Systems
 
-**`src/summarizer.py`** — Builds the prompt that asks the LLM to summarize the document. For documents longer than ~6000 characters it uses map-reduce: summarize each chunk, then summarize the summaries into one final result, so arbitrarily long documents don't break a single prompt.
+---
 
-**`src/info_extractor.py`** — Splits "key information" into two extraction strategies on purpose:
-- **Dates** are found with regex, since date formats are limited and predictable, and regex is 100% deterministic (an LLM could occasionally reformat or hallucinate a date).
-- **Names, locations, and keywords** don't follow a fixed pattern, so the LLM is prompted to return strict JSON (`{"names": [...], "locations": [...], "keywords": [...]}`), which is then parsed programmatically.
+# 📸 Screenshots
 
-**`src/rag_pipeline.py`** — The RAG system behind document Q&A. On `build_index()`, it splits the document into overlapping text chunks and embeds each chunk with a local sentence-transformer model, storing the vectors in a FAISS index. On `answer_question()`, it embeds the user's question, retrieves the top-k most similar chunks from FAISS, and passes only those chunks (not the whole document) to the LLM as context — so answers stay grounded in retrieved text and the app scales to documents too long to fit in one prompt.
+<img width="1775" height="758" alt="image" src="https://github.com/user-attachments/assets/415f3e0f-4309-4afc-8a43-41e79a24ac59" />
 
-**`src/utils.py`** — Small shared helpers: `clean_text()` (normalizes OCR whitespace artifacts) and `chunk_text()` (splits text into overlapping windows, used by both the summarizer and the RAG pipeline).
+<img width="1439" height="769" alt="image" src="https://github.com/user-attachments/assets/0935ddfd-103d-42db-9141-0d089c7929a1" />
 
-## Notes
 
-- The first run downloads the `all-MiniLM-L6-v2` embedding model (~80MB) from Hugging Face; this requires an internet connection once, after which it's cached locally.
-- `.env` is git-ignored — never commit your real API key.
+
+---
+
+# 👨‍💻 Author
+
+**Santhosh Kumar Gudla**
+
+GitHub: https://github.com/santh0sh00
+
+---
+
+# ⭐ If you found this project useful
+
+Please consider giving it a ⭐ on GitHub.
