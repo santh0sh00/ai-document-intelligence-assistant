@@ -1,0 +1,12 @@
+streamlit
+pytesseract
+pillow
+pypdf
+openai
+python-dotenv
+httpx
+chromadb
+langchain
+langchain-community
+langchain-chroma
+langchain-huggingface
